@@ -51,3 +51,52 @@ sont voisines des cellules en colonne Inline equation: $N−1$, avec Inline equa
 2. **Introduction de cellules obstacles**. L’état des cellules obstacles n’évolue pas au cours de l’exécution. Ces dernières possèdent un état vivant ou mort.
 3. **Placement de constructions pré-programmées sur la grille**. Utilisez les touches du clavier pour intégrer de nouveaux motifs sur la grille lors de l’exécution.
 4. **Paralléliser la génération des cellules**. Modifiez votre algorithme pour paralléliser le traitement requis pour mettre à jour l’état des cellules sur la grille.
+
+## Diagramme de classe
+```mermaid 
+classDiagram
+    class Jeu {
+        +lancer()
+    }
+    class Grille {
+        +compterVoisines(x, y)
+    }
+    class Cellule
+    class EtatCellule {
+        <<abstract>>
+        +estVivante()*
+    }
+    class EtatVivant
+    class EtatMort
+    class RegleEvolution {
+        <<abstract>>
+        +calculerEtat(cellule, nbVoisines)*
+    }
+    class RegleConway
+    class Affichage {
+        <<interface>>
+        +afficher(grille)*
+    }
+    class AffichageConsole
+    class AffichageGraphique
+    class LectureFichier {
+        +lire(chemin)
+    }
+    class EcritureFichier {
+        +ecrire(grille, chemin)
+    }
+
+    Jeu *-- Grille
+    Jeu --> RegleEvolution
+    Jeu --> Affichage
+    Jeu ..> LectureFichier
+    Grille "1" *-- "N" Cellule
+    Cellule o-- EtatCellule
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatMort
+    RegleEvolution <|-- RegleConway
+    Affichage <|-- AffichageConsole
+    Affichage <|-- AffichageGraphique
+    AffichageConsole --> EcritureFichier
+    AffichageGraphique --> EcritureFichier
+```
