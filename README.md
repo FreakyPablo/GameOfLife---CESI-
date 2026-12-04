@@ -100,3 +100,37 @@ classDiagram
     AffichageConsole --> EcritureFichier
     AffichageGraphique --> EcritureFichier
 ```
+## Diagramme de séquence
+
+```mermaid
+sequenceDiagram
+    actor Utilisateur
+    participant Jeu
+    participant LectureFichier
+    participant Grille
+    participant Cellule
+    participant RegleConway
+    participant AffichageConsole
+    participant EcritureFichier
+
+    Utilisateur->>Jeu: lancer()
+    Jeu->>LectureFichier: lire(chemin)
+    LectureFichier-->>Jeu: état initial
+    Jeu->>Grille: initialiser la grille
+
+    loop Pour chaque génération
+        loop Pour chaque cellule (x, y)
+            Jeu->>Grille: compterVoisines(x, y)
+            Grille->>Cellule: estVivante()
+            Cellule-->>Grille: vivante / morte
+            Grille-->>Jeu: nbVoisines
+            Jeu->>RegleConway: calculerEtat(cellule, nbVoisines)
+            RegleConway-->>Jeu: nouvel EtatCellule (Vivant / Mort)
+        end
+        Jeu->>AffichageConsole: afficher(grille)
+        AffichageConsole->>EcritureFichier: ecrire(grille, chemin)
+        EcritureFichier-->>AffichageConsole: fichier écrit
+    end
+
+    Jeu-->>Utilisateur: fin de la simulation
+```
