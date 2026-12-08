@@ -16,8 +16,11 @@ Jeu::Jeu(const Grille& grilleInitiale, std::unique_ptr<RegleEvolution> regle, in
 
 // Une génération : calcul, détection de la stabilité, puis échange des grilles.
 bool Jeu::iterer() {
-    // Recopie la grille courante (taille, cellules et voisinage) dans la grille suivante.
-    grilleSuivante = grilleCourante;
+    // Si l'utilisateur a changé le voisinage (touche T), les deux grilles ne le partagent plus.
+    if (&grilleSuivante.getVoisinage() != &grilleCourante.getVoisinage()) {
+        // Recopie la grille courante (taille, cellules et voisinage) dans la grille suivante.
+        grilleSuivante = grilleCourante;
+    }
     calculerGenerationSuivante();
     // Si rien n'a changé, l'automate est stable.
     stable = grilleSuivante == grilleCourante;
@@ -62,6 +65,7 @@ void Jeu::calculerGenerationSuivante() {
             const Cellule& cellule = grilleCourante.getCellule(ligne, colonne);
             // Un obstacle ne change jamais : la règle ne lui est pas appliquée.
             if (!cellule.estModifiable()) {
+                grilleSuivante.getCellule(ligne, colonne).setEtat(cellule.getEtat());
                 continue;
             }
             int nbVoisines = grilleCourante.compterVoisinesVivantes(ligne, colonne);
