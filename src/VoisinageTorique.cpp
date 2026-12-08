@@ -11,11 +11,8 @@ std::vector<std::pair<int, int>> VoisinageTorique::voisins(int ligne, int colonn
                 continue;
             }
             // Repli avec le modulo. Attention : en C++, -1 % 10 vaut -1 et non 9.
-            int ligneVoisine = (ligne + decalageLigne) % lignes;
-            int colonneVoisine = (colonne + decalageColonne) % colonnes;
-            if (ligneVoisine < 0) {
-                ligneVoisine = lignes - 1;
-            }
+            int ligneVoisine = (ligne + decalageLigne + lignes) % lignes;
+            int colonneVoisine = (colonne + decalageColonne + colonnes) % colonnes;
             positions.push_back({ligneVoisine, colonneVoisine});
         }
     }
