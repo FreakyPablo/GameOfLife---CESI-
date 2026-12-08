@@ -7,13 +7,16 @@
 
 #include <fstream>
 
+// Format du fichier : « lignes colonnes » sur la première ligne, puis une valeur par cellule.
 Grille LectureFichier::lire(const std::string& chemin) const {
     std::ifstream fichier(chemin);
+    // Le fichier n'a pas pu être ouvert (absent, droits insuffisants...).
     if (!fichier) {
         throw ErreurFichier("Impossible d'ouvrir le fichier : " + chemin);
     }
     int lignes = 0;
     int colonnes = 0;
+    // Les dimensions doivent être lisibles et strictement positives.
     if (!(fichier >> lignes >> colonnes) || lignes <= 0 || colonnes <= 0) {
         throw ErreurFichier("Dimensions invalides dans le fichier : " + chemin);
     }
@@ -21,6 +24,7 @@ Grille LectureFichier::lire(const std::string& chemin) const {
     for (int ligne = 0; ligne < lignes; ligne++) {
         for (int colonne = 0; colonne < colonnes; colonne++) {
             int code = 0;
+            // Il manque une valeur, ou ce n'est pas un nombre.
             if (!(fichier >> code)) {
                 throw ErreurFichier("Valeur manquante ligne " + std::to_string(ligne + 1) + " colonne " +
                                     std::to_string(colonne + 1));
@@ -31,6 +35,7 @@ Grille LectureFichier::lire(const std::string& chemin) const {
     return grille;
 }
 
+// 0 mort, 1 vivant, 2 obstacle vivant, 3 obstacle mort ; tout autre code est une erreur.
 const EtatCellule& LectureFichier::creerEtat(int code) const {
     if (code == 1) {
         return EtatVivant::instance();

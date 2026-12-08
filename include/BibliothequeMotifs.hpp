@@ -6,6 +6,7 @@
 
 #include "Motif.hpp"
 
+// Ensemble des motifs chargés depuis le dossier motifs/, associés aux touches 1 à 9.
 class BibliothequeMotifs {
 public:
     void chargerDossier(const std::string& chemin);
