@@ -1,0 +1,194 @@
+classDiagram
+    %% ============================================================
+    %%  Jeu de la vie - diagramme de classes : bonus grille torique
+    %%  Modele (logique) : Jeu, Grille, Cellule, etats, regles, voisinages
+    %%  Entrees/sorties  : LectureFichier, EcritureFichier, ErreurFichier
+    %%  Modes d'execution: Affichage, AffichageConsole, AffichageGraphique
+    %%  Verification     : TestsUnitaires
+    %%  Le modele ne connait ni SFML ni la console.
+    %% ============================================================
+
+    %% ---------------- Coeur du jeu ----------------
+    class Jeu {
+        -grilleCourante : Grille
+        -grilleSuivante : Grille
+        -regle : unique_ptr~RegleEvolution~
+        -iteration : int
+        -iterationMax : int
+        -stable : bool
+        +Jeu(grilleInitiale : Grille, regle : unique_ptr~RegleEvolution~, iterationMax : int)
+        +iterer() bool
+        +estTermine() bool
+        +getGrille() const Grille&
+        +getIteration() int
+        +getRegle() const RegleEvolution&
+        +setRegle(regle : unique_ptr~RegleEvolution~) void
+        +modifierGrille() Grille&
+        -calculerGenerationSuivante() void
+    }
+
+    class Grille {
+        -lignes : int
+        -colonnes : int
+        -cellules : vector~Cellule~
+        -voisinage : shared_ptr~Voisinage~
+        +Grille(lignes : int, colonnes : int)
+        +getLignes() int
+        +getColonnes() int
+        +getCellule(ligne : int, colonne : int) const Cellule&
+        +getCellule(ligne : int, colonne : int) Cellule&
+        +compterVoisinesVivantes(ligne : int, colonne : int) int
+        +setVoisinage(voisinage : shared_ptr~Voisinage~) void
+        +getVoisinage() const Voisinage&
+        +compterVivantes() int
+        +operator==(autre : const Grille&) bool
+    }
+
+    class Cellule {
+        -etat : const EtatCellule*
+        +Cellule()
+        +estVivante() bool
+        +getEtat() const EtatCellule&
+        +setEtat(etat : const EtatCellule&) void
+    }
+
+    %% ---------------- Etats (polymorphisme + poids-mouche) ----------------
+    class EtatCellule {
+        <<abstract>>
+        +estVivante()* bool
+        +getCode()* int
+    }
+    class EtatVivant {
+        +instance()$ const EtatVivant&
+        +estVivante() bool
+        +getCode() int
+    }
+    class EtatMort {
+        +instance()$ const EtatMort&
+        +estVivante() bool
+        +getCode() int
+    }
+    %% ---------------- Regles (Strategy) ----------------
+    class RegleEvolution {
+        <<abstract>>
+        +calculerEtat(etatActuel : const EtatCellule&, nbVoisines : int)* const EtatCellule&
+        +getNom()* string
+    }
+    class RegleConway {
+        +calculerEtat(etatActuel : const EtatCellule&, nbVoisines : int) const EtatCellule&
+        +getNom() string
+    }
+    class RegleBS {
+        -naissance : set~int~
+        -survie : set~int~
+        -nom : string
+        +RegleBS(notation : string)
+        +calculerEtat(etatActuel : const EtatCellule&, nbVoisines : int) const EtatCellule&
+        +getNom() string
+    }
+
+    %% ---------------- Voisinage (Strategy, bonus grille torique) ----------------
+    class Voisinage {
+        <<abstract>>
+        +voisins(ligne : int, colonne : int, lignes : int, colonnes : int)* vector~pair~int,int~~
+        +getNom()* string
+    }
+    class VoisinageBorne {
+        +voisins(ligne : int, colonne : int, lignes : int, colonnes : int) vector~pair~int,int~~
+        +getNom() string
+    }
+    class VoisinageTorique {
+        +voisins(ligne : int, colonne : int, lignes : int, colonnes : int) vector~pair~int,int~~
+        +getNom() string
+    }
+
+    %% ---------------- Entrees / sorties ----------------
+    class LectureFichier {
+        +lire(chemin : string) Grille
+        -creerEtat(code : int) const EtatCellule&
+    }
+    class EcritureFichier {
+        +ecrire(grille : const Grille&, chemin : string) void
+    }
+    class ErreurFichier {
+        <<exception>>
+        +ErreurFichier(message : string)
+    }
+
+    %% ---------------- Modes d'execution (vues) ----------------
+    class Affichage {
+        <<interface>>
+        +executer(jeu : Jeu&)* void
+    }
+    class AffichageConsole {
+        -ecriture : EcritureFichier
+        -dossierSortie : string
+        +AffichageConsole(dossierSortie : string)
+        +executer(jeu : Jeu&) void
+        -afficherIteration(jeu : const Jeu&) void
+    }
+    class AffichageGraphique {
+        -fenetre : sf::RenderWindow
+        -tailleCellule : int
+        -delaiMs : int
+        -enPause : bool
+        -torique : bool
+        -ecriture : EcritureFichier
+        -notationsRegles : vector~string~
+        -indexRegle : int
+        +AffichageGraphique(tailleCellule : int, delaiMs : int)
+        +executer(jeu : Jeu&) void
+        -gererEvenements(jeu : Jeu&) void
+        -gererClavier(touche : sf::Keyboard::Key, jeu : Jeu&) void
+        -gererSouris(jeu : Jeu&) void
+        -dessinerGrille(grille : const Grille&) void
+        -dessinerInfos(jeu : const Jeu&) void
+    }
+
+    %% ---------------- Tests ----------------
+    class TestsUnitaires {
+        +verifier(initiale : Grille, attendue : Grille, n : int, regle : unique_ptr~RegleEvolution~) bool
+        +lancerTous() bool
+        -creerGrille(lignes : vector~string~) Grille
+        -testBloc() bool
+        -testClignotant() bool
+        -testPlaneur() bool
+        -testBordsToriques() bool
+        -testLectureInvalide() bool
+    }
+
+    %% ================= Relations =================
+    %% Composition : le jeu possede ses deux grilles (double tampon)
+    Jeu "1" *-- "2" Grille : grilleCourante / grilleSuivante
+    Jeu "1" *-- "1" RegleEvolution : regle
+    Grille "1" *-- "N" Cellule
+    Grille "N" o-- "1" Voisinage : partage
+    %% Agregation : les etats sont des objets uniques partages (poids-mouche)
+    Cellule "N" o-- "1" EtatCellule : etat partage
+
+    %% Heritages
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatMort
+    RegleEvolution <|-- RegleConway
+    RegleEvolution <|-- RegleBS
+    Voisinage <|-- VoisinageBorne
+    Voisinage <|-- VoisinageTorique
+    Affichage <|.. AffichageConsole
+    Affichage <|.. AffichageGraphique
+
+    %% Dependances
+    RegleEvolution ..> EtatCellule : renvoie
+    LectureFichier ..> Grille : cree
+    LectureFichier ..> ErreurFichier : lance
+    EcritureFichier ..> Grille : lit
+    Affichage ..> Jeu : pilote
+    AffichageConsole *-- EcritureFichier
+    AffichageGraphique *-- EcritureFichier : sauvegarde (touche S)
+    AffichageGraphique ..> RegleBS : cree (touche R)
+    TestsUnitaires ..> Jeu : verifie
+    TestsUnitaires ..> LectureFichier : teste les erreurs
+
+    %% ================= Notes =================
+    note for EtatCellule "Destructeur virtuel. Une seule instance par etat concret (instance()), partagee par toutes les cellules."
+    note for RegleEvolution "Destructeur virtuel. Ajouter une regle = ajouter une sous-classe, sans modifier le reste."
+    note for Jeu "iterer() calcule grilleSuivante a partir de grilleCourante puis les echange."
