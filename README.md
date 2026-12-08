@@ -1,13 +1,17 @@
-# GameOfLife - CESI 
+# GameOfLife - CESI
 Projet final bloc POO - CESI ROUEN
 
+Implémentation orientée objet du jeu de la vie de John Conway en C++, avec un mode console, un mode graphique (SFML) et des tests unitaires.
+
+**Auteurs :** Timothée GLAIROT, Pablo GILBERT-BRUNEL
+
 ## Énoncé
-Le jeu de la vie désigne un automate cellulaire proposé par le mathématicien John Conway. Il décrit l’évolution d’une population de cellules sur un intervalle de temps discret. Les cellules placées dans une grille rectangulaire deux dimensionnelle sont caractérisées par deux états ; elles sont soit vivantes, soit mortes. 
+Le jeu de la vie désigne un automate cellulaire proposé par le mathématicien John Conway. Il décrit l’évolution d’une population de cellules sur un intervalle de temps discret. Les cellules placées dans une grille rectangulaire deux dimensionnelle sont caractérisées par deux états ; elles sont soit vivantes, soit mortes.
 
 * Une cellule morte possédant exactement trois voisines vivantes devient vivante.
 * Une cellule vivante possédant deux ou trois voisines vivantes reste vivante, sinon elle meurt.
 
-## Évaluation 
+## Évaluation
 L’évaluation portera sur les éléments suivants :
 
 * la réponse au besoin
@@ -15,9 +19,9 @@ L’évaluation portera sur les éléments suivants :
 * la robustesse du programme
 * la mise en oeuvre des concepts de POO
 * le niveau d’aboutissement
-* la maitrîse du programme par le groupe
+* la maîtrise du programme par le groupe
 
-## Spécifications techniques 
+## Spécifications techniques
 * Le jeu, la grille et les cellules seront implémentés sous forme de classes.
 * L’état des cellules sera représenté à l’aide d’une hiérarchie de classes et exploitera le polymorphisme d’héritage.
 * Les règles de calcul de l’état d’une cellule, dont le comportement pourra être redéfini à l’avenir, seront implémentées dans une hiérarchie de classes indépendante.
@@ -25,132 +29,91 @@ L’évaluation portera sur les éléments suivants :
 * S’appuyer sur la bibliothèque standard C++ STL.
 * Utilisation de la bibliothèque graphique SFML pour le développement de votre interface graphique.
 
-## Spécifications fonctionnelles 
-
+## Spécifications fonctionnelles
 1. L’utilisateur lance le programme et fournit le chemin du fichier contenant l’état initial des cellules en paramètre.
-2.  Le programme consomme le fichier avec le format précédemment décrit et génère l’ensemble des objets du programme (grille, cellules).
-3.  À chaque itération les cellules changent d’état selon les règles énoncées plus haut.
-4. L’exécution se termine lorsque l’automate n’évolue plus ou après un nombre d’itération fixé arbitrairement.
+2. Le programme consomme le fichier avec le format précédemment décrit et génère l’ensemble des objets du programme (grille, cellules).
+3. À chaque itération les cellules changent d’état selon les règles énoncées plus haut.
+4. L’exécution se termine lorsque l’automate n’évolue plus ou après un nombre d’itérations fixé arbitrairement.
 5. Deux modes de fonctionnement seront implémentés :
-    * Le premier, en mode console, fournira les états des 
-n
-n premières itérations de votre jeu de la vie. À chaque itération le programme écrit l’état des cellules dans un fichier selon le format décrit précédemment. Ces résultats sont stockés dans des dossiers nommés <nom_du_fichier_dentree>_out et utilisés pour correction.
-    * Le second, en mode graphique, affiche la grille et l’état des cellules sur une interface graphique. Pour aboutir, vous disposez d’un exemple de code capable d’afficher une fenêtre graphique et une grille de cellules. Celui-ci devra être adapté en une version orientée objet. La simulation démarre au lancement du programme. La durée entre deux itérations est contrôlable.
-6. L’application contiendra impérativement une ou plusieurs fonctions de tests unitaires capables de vérifier l’état de la grille après un nombre arbitraire d’itérations. Elle sera ainsi paramétrée par la grille attendue et un nombre d’itérations.
+    * Le premier, en mode console, fournira les états des n premières itérations du jeu de la vie. À chaque itération, le programme écrit l’état des cellules dans un fichier selon le format décrit précédemment. Ces résultats sont stockés dans des dossiers nommés `<nom_du_fichier_dentree>_out`.
+    * Le second, en mode graphique, affiche la grille et l’état des cellules sur une interface graphique. La simulation démarre au lancement du programme. La durée entre deux itérations est contrôlable.
+6. L’application contient une ou plusieurs fonctions de tests unitaires capables de vérifier l’état de la grille après un nombre arbitraire d’itérations, paramétrées par la grille attendue et un nombre d’itérations.
 
-## À faire 
-1. Diagramme classe 
-2. Diagrammes séquence et d'activité 
-3. Programme via console 
-4. Test unitaire 
-5. Interface graphique 
-### Ajouts supplémentaires 
-1. **Gestion d’une grille torique**. Les cellules placées aux extrémités de la grille sont adjacentes ; en d’autres termes les cellules en colonne 
-0
-sont voisines des cellules en colonne Inline equation: $N−1$, avec Inline equation: $N$ le nombre de colonnes. Le principe est similaire en ligne.
-2. **Introduction de cellules obstacles**. L’état des cellules obstacles n’évolue pas au cours de l’exécution. Ces dernières possèdent un état vivant ou mort.
-3. **Placement de constructions pré-programmées sur la grille**. Utilisez les touches du clavier pour intégrer de nouveaux motifs sur la grille lors de l’exécution.
-4. **Paralléliser la génération des cellules**. Modifiez votre algorithme pour paralléliser le traitement requis pour mettre à jour l’état des cellules sur la grille.
+## Extensions réalisées
+1. **Grille torique** : les cellules placées aux extrémités de la grille sont adjacentes (la colonne 0 est voisine de la colonne N−1, et de même pour les lignes).
+2. **Cellules obstacles** : leur état (vivant ou mort) n’évolue pas au cours de l’exécution.
+3. **Constructions pré-programmées** : les touches 1 à 5 placent un motif sur la grille pendant l’exécution.
 
-## Diagramme de classe
-```mermaid 
-classDiagram
-    class Jeu {
-        -grille: Grille
-        -regle: RegleEvolution
-        -affichage: Affichage
-        -fichiers: GestionFichier
-        -nbGenerations: int
-        +lancer(chemin: String)
-    }
-    class Grille {
-        -largeur: int
-        -hauteur: int
-        -cellules: Cellule[][]
-        +initialiser(etatInitial: EtatCellule[][])
-        +compterVoisines(x: int, y: int) int
-        +appliquer(nouveauxEtats: EtatCellule[][])
-    }
-    class Cellule {
-        -etat: EtatCellule
-        +estVivante() bool
-    }
-    class EtatCellule {
-        <<abstract>>
-        +estVivante()* bool
-    }
-    class Vivant {
-        +estVivante() bool
-    }
-    class Mort {
-        +estVivante() bool
-    }
-    class RegleEvolution {
-        <<abstract>>
-        +calculerEtat(cellule: Cellule, nbVoisines: int)* EtatCellule
-    }
-    class RegleConway {
-        +calculerEtat(cellule: Cellule, nbVoisines: int) EtatCellule
-    }
-    class Affichage {
-        <<interface>>
-        +afficher(grille: Grille)*
-    }
-    class AffichageConsole {
-        +afficher(grille: Grille)
-    }
-    class AffichageGraphique {
-        +afficher(grille: Grille)
-    }
-    class GestionFichier {
-        +lire(chemin: String) EtatCellule[][]
-        +ecrire(grille: Grille, chemin: String)
-    }
+La parallélisation de la génération des cellules n’est plus demandée et n’a pas été retenue.
 
-    Jeu *-- Grille
-    Jeu --> RegleEvolution
-    Jeu --> Affichage
-    Jeu --> GestionFichier
-    Grille "1" *-- "N" Cellule
-    Cellule --> EtatCellule
-    EtatCellule <|-- Vivant
-    EtatCellule <|-- Mort
-    RegleEvolution <|-- RegleConway
-    Affichage <|.. AffichageConsole
-    Affichage <|.. AffichageGraphique
+## Prérequis
+- Un compilateur C++17 (g++ ou clang++)
+- SFML 2.6 : `sudo dnf install SFML-devel` (Fedora) ou `sudo apt install libsfml-dev` (Ubuntu/Debian)
+
+## Compilation
 ```
-## Diagramme de séquence
+make
+```
 
-```mermaid
-sequenceDiagram
-    actor Utilisateur
-    participant Jeu
-    participant GestionFichier
-    participant Grille
-    participant Cellule
-    participant RegleConway
-    participant AffichageConsole
+ou, sans make :
 
-    Utilisateur->>Jeu: lancer(chemin)
-    Jeu->>GestionFichier: lire(chemin)
-    GestionFichier-->>Jeu: état initial
-    Jeu->>Grille: initialiser(état initial)
+```
+g++ -std=c++17 -Wall -Wextra -O2 -Iinclude src/*.cpp -o jeu -lsfml-graphics -lsfml-window -lsfml-system
+```
 
-    loop Pour chaque génération
-        loop Pour chaque cellule (x, y)
-            Jeu->>Grille: compterVoisines(x, y)
-            loop Pour chaque voisine
-                Grille->>Cellule: estVivante()
-                Cellule-->>Grille: vivante / morte
-            end
-            Grille-->>Jeu: nbVoisines
-            Jeu->>RegleConway: calculerEtat(cellule, nbVoisines)
-            RegleConway-->>Jeu: nouvel EtatCellule (VIVANT / MORT)
-        end
-        Jeu->>Grille: appliquer(nouveauxEtats)
-        Jeu->>AffichageConsole: afficher(grille)
-        Jeu->>GestionFichier: ecrire(grille, chemin)
-    end
+## Utilisation
+Lancer le programme depuis la racine du dépôt, pour que le dossier `motifs/` soit trouvé.
 
-    Jeu-->>Utilisateur: fin de la simulation
+| Commande | Effet |
+|---|---|
+| `./jeu --tests` | Lance les tests unitaires |
+| `./jeu fichier.txt --console N` | Calcule N itérations, écrites dans `fichier_out/` |
+| `./jeu fichier.txt --graphique` | Ouvre l’interface graphique |
+| `--torique` | Option : les bords de la grille sont raccordés |
+
+Exemple : `./jeu exemples/planeur.txt --console 10`
+
+## Format des fichiers
+La première ligne donne le nombre de lignes puis le nombre de colonnes ; viennent ensuite les valeurs des cellules : `0` morte, `1` vivante, `2` obstacle vivant, `3` obstacle mort.
+
+```
+5 10
+0 0 1 0 0 0 0 0 0 0
+0 0 0 1 0 0 0 0 0 0
+0 1 1 1 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+```
+
+## Commandes de l’interface graphique
+| Touche | Effet |
+|---|---|
+| Espace | Pause / reprise |
+| ↑ / ↓ | Accélérer / ralentir |
+| R | Changer de règle (B3/S23, B36/S23, B2/S, B3678/S34678) |
+| T | Grille torique / bornée |
+| 1 à 5 | Placer un motif sous la souris (planeur, clignotant, bloc, vaisseau, canon de Gosper) |
+| Clic gauche / droit | Dessiner / effacer une cellule |
+| S | Sauvegarder la grille dans `sauvegarde.txt` |
+
+## Architecture
+- **Modèle** : `Jeu` (deux grilles en double tampon), `Grille`, `Cellule`
+- **États** (polymorphisme) : `EtatCellule` et ses sous-classes `EtatVivant`, `EtatMort`, `EtatObstacleVivant`, `EtatObstacleMort`
+- **Règles** : `RegleEvolution`, `RegleConway`, `RegleBS`
+- **Voisinage** : `Voisinage`, `VoisinageBorne`, `VoisinageTorique`
+- **Motifs** : `Motif`, `BibliothequeMotifs`
+- **Fichiers** : `LectureFichier`, `EcritureFichier`, `ErreurFichier`
+- **Vues** : `Affichage`, `AffichageConsole`, `AffichageGraphique`
+- **Tests** : `TestsUnitaires`
+
+## Diagrammes UML
+Les diagrammes (format Mermaid) sont dans [`docs/diagrammes/`](docs/diagrammes/) : diagramme de classes complet et ses trois étapes (sans bonus, grille torique, obstacles), diagrammes de séquence (démarrage, itération, actions dans l’interface) et diagrammes d’activité (programme, état d’une cellule). Ils s’affichent en collant leur contenu sur [mermaid.live](https://mermaid.live).
+
+## Structure du dépôt
+```
+include/    en-têtes (.hpp)
+src/        sources (.cpp), dont main.cpp
+exemples/   grilles d'exemple
+motifs/     motifs des touches 1 à 5
+docs/       diagrammes UML
 ```
