@@ -29,7 +29,7 @@ bool Jeu::iterer() {
 
 // Arrêt : grille stable, ou nombre maximum d'itérations atteint.
 bool Jeu::estTermine() const {
-    return stable || iteration > iterationMax;
+    return stable || iteration >= iterationMax;
 }
 
 const Grille& Jeu::getGrille() const {
@@ -60,6 +60,10 @@ void Jeu::calculerGenerationSuivante() {
     for (int ligne = 0; ligne < grilleCourante.getLignes(); ligne++) {
         for (int colonne = 0; colonne < grilleCourante.getColonnes(); colonne++) {
             const Cellule& cellule = grilleCourante.getCellule(ligne, colonne);
+            // Un obstacle ne change jamais : la règle ne lui est pas appliquée.
+            if (!cellule.estModifiable()) {
+                continue;
+            }
             int nbVoisines = grilleCourante.compterVoisinesVivantes(ligne, colonne);
             // Appel polymorphe : c'est la règle concrète (Conway, BS...) qui décide.
             const EtatCellule& nouvelEtat = regle->calculerEtat(cellule.getEtat(), nbVoisines);

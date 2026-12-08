@@ -6,7 +6,7 @@
 // Cellule morte : elle naît avec exactement 3 voisines.
 const EtatCellule& RegleConway::calculerEtat(const EtatCellule& etatActuel, int nbVoisines) const {
     if (etatActuel.estVivante()) {
-        if (nbVoisines == 3) {
+        if (nbVoisines == 2 || nbVoisines == 3) {
             return EtatVivant::instance();
         }
         return EtatMort::instance();
