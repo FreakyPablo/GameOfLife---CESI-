@@ -6,6 +6,7 @@
 
 #include "RegleEvolution.hpp"
 
+// Règle paramétrable par sa notation, par exemple "B36/S23" (HighLife). Utilisée par la touche R.
 class RegleBS : public RegleEvolution {
 public:
     explicit RegleBS(const std::string& notation);
@@ -13,7 +14,9 @@ public:
     std::string getNom() const override;
 
 private:
+    // Nombres de voisines qui font naître une cellule morte.
     std::set<int> naissance;
+    // Nombres de voisines qui maintiennent une cellule vivante.
     std::set<int> survie;
     std::string nom;
 };
