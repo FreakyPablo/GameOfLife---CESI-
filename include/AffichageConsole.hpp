@@ -6,6 +6,7 @@
 #include "Affichage.hpp"
 #include "EcritureFichier.hpp"
 
+// Mode console : calcule les générations et écrit chacune dans un fichier du dossier _out.
 class AffichageConsole : public Affichage {
 public:
     explicit AffichageConsole(const std::string& dossierSortie);
