@@ -3,6 +3,7 @@
 
 #include <fstream>
 
+// Dimensions sur la première ligne, puis une ligne de codes par ligne de la grille.
 void EcritureFichier::ecrire(const Grille& grille, const std::string& chemin) const {
     std::ofstream fichier(chemin);
     if (!fichier) {
