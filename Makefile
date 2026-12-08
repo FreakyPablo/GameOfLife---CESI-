@@ -1,5 +1,5 @@
 # Compilateur et options : C++17, avertissements, dossier des en-têtes.
-CXX = clang++
+CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -Iinclude
 # Bibliothèques SFML utilisées par l'interface graphique.
 LDLIBS = -lsfml-graphics -lsfml-window -lsfml-system
