@@ -56,49 +56,68 @@ sont voisines des cellules en colonne Inline equation: $N−1$, avec Inline equa
 ```mermaid 
 classDiagram
     class Jeu {
-        +lancer()
+        -grille: Grille
+        -regle: RegleEvolution
+        -affichage: Affichage
+        -fichiers: GestionFichier
+        -nbGenerations: int
+        +lancer(chemin: String)
     }
     class Grille {
-        +compterVoisines(x, y)
+        -largeur: int
+        -hauteur: int
+        -cellules: Cellule[][]
+        +initialiser(etatInitial: EtatCellule[][])
+        +compterVoisines(x: int, y: int) int
+        +appliquer(nouveauxEtats: EtatCellule[][])
     }
-    class Cellule
+    class Cellule {
+        -etat: EtatCellule
+        +estVivante() bool
+    }
     class EtatCellule {
         <<abstract>>
-        +estVivante()*
+        +estVivante()* bool
     }
-    class EtatVivant
-    class EtatMort
+    class Vivant {
+        +estVivante() bool
+    }
+    class Mort {
+        +estVivante() bool
+    }
     class RegleEvolution {
         <<abstract>>
-        +calculerEtat(cellule, nbVoisines)*
+        +calculerEtat(cellule: Cellule, nbVoisines: int)* EtatCellule
     }
-    class RegleConway
+    class RegleConway {
+        +calculerEtat(cellule: Cellule, nbVoisines: int) EtatCellule
+    }
     class Affichage {
         <<interface>>
-        +afficher(grille)*
+        +afficher(grille: Grille)*
     }
-    class AffichageConsole
-    class AffichageGraphique
-    class LectureFichier {
-        +lire(chemin)
+    class AffichageConsole {
+        +afficher(grille: Grille)
     }
-    class EcritureFichier {
-        +ecrire(grille, chemin)
+    class AffichageGraphique {
+        +afficher(grille: Grille)
+    }
+    class GestionFichier {
+        +lire(chemin: String) EtatCellule[][]
+        +ecrire(grille: Grille, chemin: String)
     }
 
     Jeu *-- Grille
     Jeu --> RegleEvolution
     Jeu --> Affichage
-    Jeu ..> LectureFichier
+    Jeu --> GestionFichier
     Grille "1" *-- "N" Cellule
-    Cellule o-- EtatCellule
-    EtatCellule <|-- EtatVivant
-    EtatCellule <|-- EtatMort
+    Cellule --> EtatCellule
+    EtatCellule <|-- Vivant
+    EtatCellule <|-- Mort
     RegleEvolution <|-- RegleConway
-    Affichage <|-- AffichageConsole
-    Affichage <|-- AffichageGraphique
-    AffichageConsole --> EcritureFichier
-    AffichageGraphique --> EcritureFichier
+    Affichage <|.. AffichageConsole
+    Affichage <|.. AffichageGraphique
 ```
 ## Diagramme de séquence
 
@@ -106,30 +125,31 @@ classDiagram
 sequenceDiagram
     actor Utilisateur
     participant Jeu
-    participant LectureFichier
+    participant GestionFichier
     participant Grille
     participant Cellule
     participant RegleConway
     participant AffichageConsole
-    participant EcritureFichier
 
-    Utilisateur->>Jeu: lancer()
-    Jeu->>LectureFichier: lire(chemin)
-    LectureFichier-->>Jeu: état initial
-    Jeu->>Grille: initialiser la grille
+    Utilisateur->>Jeu: lancer(chemin)
+    Jeu->>GestionFichier: lire(chemin)
+    GestionFichier-->>Jeu: état initial
+    Jeu->>Grille: initialiser(état initial)
 
     loop Pour chaque génération
         loop Pour chaque cellule (x, y)
             Jeu->>Grille: compterVoisines(x, y)
-            Grille->>Cellule: estVivante()
-            Cellule-->>Grille: vivante / morte
+            loop Pour chaque voisine
+                Grille->>Cellule: estVivante()
+                Cellule-->>Grille: vivante / morte
+            end
             Grille-->>Jeu: nbVoisines
             Jeu->>RegleConway: calculerEtat(cellule, nbVoisines)
-            RegleConway-->>Jeu: nouvel EtatCellule (Vivant / Mort)
+            RegleConway-->>Jeu: nouvel EtatCellule (VIVANT / MORT)
         end
+        Jeu->>Grille: appliquer(nouveauxEtats)
         Jeu->>AffichageConsole: afficher(grille)
-        AffichageConsole->>EcritureFichier: ecrire(grille, chemin)
-        EcritureFichier-->>AffichageConsole: fichier écrit
+        Jeu->>GestionFichier: ecrire(grille, chemin)
     end
 
     Jeu-->>Utilisateur: fin de la simulation
