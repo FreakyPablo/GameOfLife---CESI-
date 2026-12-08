@@ -2,6 +2,8 @@
 #include "EtatMort.hpp"
 #include "EtatVivant.hpp"
 
+// Cellule vivante : elle survit avec 2 ou 3 voisines, sinon elle meurt (isolement ou surpopulation).
+// Cellule morte : elle naît avec exactement 3 voisines.
 const EtatCellule& RegleConway::calculerEtat(const EtatCellule& etatActuel, int nbVoisines) const {
     if (etatActuel.estVivante()) {
         if (nbVoisines == 3) {
