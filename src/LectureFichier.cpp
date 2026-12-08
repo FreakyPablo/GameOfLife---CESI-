@@ -6,6 +6,7 @@
 #include "EtatVivant.hpp"
 
 #include <fstream>
+#include <stdexcept>
 
 // Format du fichier : « lignes colonnes » sur la première ligne, puis une valeur par cellule.
 Grille LectureFichier::lire(const std::string& chemin) const {
@@ -46,5 +47,8 @@ const EtatCellule& LectureFichier::creerEtat(int code) const {
     if (code == 3) {
         return EtatObstacleMort::instance();
     }
-    return EtatMort::instance();
+    if (code == 0) {
+        return EtatMort::instance();
+    }
+    throw std::invalid_argument("Valeur invalide : " + std::to_string(code));
 }
