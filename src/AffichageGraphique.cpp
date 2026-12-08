@@ -115,25 +115,34 @@ void AffichageGraphique::gererSouris(Jeu& jeu) {
 // Efface, dessine les cellules, puis affiche l'image d'un coup (SFML a aussi un double tampon).
 void AffichageGraphique::dessinerGrille(const Grille& grille) {
     fenetre.clear(sf::Color(30, 30, 30));
-    // Un carré réutilisé pour dessiner chaque cellule.
-    sf::RectangleShape carre(sf::Vector2f(tailleCellule - 1.0f, tailleCellule - 1.0f));
+    // Toutes les cellules dans un seul tableau de sommets : un seul appel à draw pour toute la grille.
+    sf::VertexArray triangles(sf::Triangles);
+    float cote = tailleCellule - 1.0f;
     for (int ligne = 0; ligne < grille.getLignes(); ligne++) {
         for (int colonne = 0; colonne < grille.getColonnes(); colonne++) {
             const Cellule& cellule = grille.getCellule(ligne, colonne);
+            sf::Color couleur;
             // Blanc : cellule vivante ; orange : obstacle vivant ; rouge foncé : obstacle mort ; les mortes ne sont pas dessinées.
             if (cellule.estVivante() && cellule.estModifiable()) {
-                carre.setFillColor(sf::Color::White);
+                couleur = sf::Color::White;
             } else if (cellule.estVivante()) {
-                carre.setFillColor(sf::Color(230, 140, 40));
+                couleur = sf::Color(230, 140, 40);
             } else if (!cellule.estModifiable()) {
-                carre.setFillColor(sf::Color(120, 40, 40));
+                couleur = sf::Color(120, 40, 40);
             } else {
                 continue;
             }
-            carre.setPosition(colonne * tailleCellule, ligne * tailleCellule);
-            fenetre.draw(carre);
+            float x = static_cast<float>(colonne * tailleCellule);
+            float y = static_cast<float>(ligne * tailleCellule);
+            triangles.append(sf::Vertex(sf::Vector2f(x, y), couleur));
+            triangles.append(sf::Vertex(sf::Vector2f(x + cote, y), couleur));
+            triangles.append(sf::Vertex(sf::Vector2f(x + cote, y + cote), couleur));
+            triangles.append(sf::Vertex(sf::Vector2f(x, y), couleur));
+            triangles.append(sf::Vertex(sf::Vector2f(x + cote, y + cote), couleur));
+            triangles.append(sf::Vertex(sf::Vector2f(x, y + cote), couleur));
         }
     }
+    fenetre.draw(triangles);
     fenetre.display();
 }
 
@@ -142,6 +151,7 @@ void AffichageGraphique::dessinerInfos(const Jeu& jeu) {
     std::string titre = "Jeu de la vie | Iteration " + std::to_string(jeu.getIteration()) + " | Vivantes " +
                         std::to_string(jeu.getGrille().compterVivantes()) + " | Regle " + jeu.getRegle().getNom() +
                         " | " + std::to_string(delaiMs) + " ms" + (torique ? " | Torique" : "") +
-                        (enPause ? " | Pause" : "");
+                        (enPause ? " | Pause" : "") +
+                        (jeu.estTermine() ? " | Simulation terminee" : "");
     fenetre.setTitle(titre);
 }

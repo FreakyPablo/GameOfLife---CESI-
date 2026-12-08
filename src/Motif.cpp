@@ -20,11 +20,12 @@ void Motif::placer(Grille& grille, int ligne, int colonne) const {
             int ligneCible = ligne + static_cast<int>(i);
             int colonneCible = colonne + static_cast<int>(j);
             if (torique) {
-                ligneCible = ligneCible % grille.getLignes();
-                colonneCible = colonneCible % grille.getColonnes();
+                ligneCible = (ligneCible % grille.getLignes() + grille.getLignes()) % grille.getLignes();
+                colonneCible = (colonneCible % grille.getColonnes() + grille.getColonnes()) % grille.getColonnes();
             }
             // On ne pose que les cases qui tombent dans la grille.
-            if (ligneCible < grille.getLignes() && colonneCible < grille.getColonnes()) {
+            if (ligneCible >= 0 && ligneCible < grille.getLignes() && colonneCible >= 0 &&
+                colonneCible < grille.getColonnes()) {
                 grille.getCellule(ligneCible, colonneCible).setEtat(EtatVivant::instance());
             }
         }
