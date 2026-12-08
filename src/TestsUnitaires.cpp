@@ -16,6 +16,7 @@
 #include <iostream>
 #include <utility>
 
+// Crée un jeu, fait n itérations, puis compare le résultat à la grille attendue.
 bool TestsUnitaires::verifier(const Grille& initiale, const Grille& attendue, int n,
                               std::unique_ptr<RegleEvolution> regle) const {
     Jeu jeu(initiale, std::move(regle), n);
@@ -25,7 +26,9 @@ bool TestsUnitaires::verifier(const Grille& initiale, const Grille& attendue, in
     return jeu.getGrille() == attendue;
 }
 
+// Lance chaque test, affiche [OK] ou [ECHEC], puis le total.
 bool TestsUnitaires::lancerTous() const {
+    // Chaque test est une paire (nom, lambda qui appelle la méthode de test).
     std::vector<std::pair<std::string, std::function<bool()>>> tests = {
         {"Bloc stable", [this] { return testBloc(); }},
         {"Clignotant", [this] { return testClignotant(); }},
@@ -43,6 +46,7 @@ bool TestsUnitaires::lancerTous() const {
             } else {
                 std::cout << "[ECHEC] " << test.first << std::endl;
             }
+        // Une exception compte comme un échec, sans arrêter les autres tests.
         } catch (const std::exception& erreur) {
             std::cout << "[ECHEC] " << test.first << " : exception " << erreur.what() << std::endl;
         }
@@ -71,11 +75,13 @@ Grille TestsUnitaires::creerGrille(const std::vector<std::string>& lignes) const
     return grille;
 }
 
+// Le bloc 2 x 2 est stable : identique après 5 itérations.
 bool TestsUnitaires::testBloc() const {
     Grille bloc = creerGrille({"....", ".##.", ".##.", "...."});
     return verifier(bloc, bloc, 5, std::make_unique<RegleConway>());
 }
 
+// Le clignotant passe de vertical à horizontal, puis revient à sa position (période 2).
 bool TestsUnitaires::testClignotant() const {
     Grille vertical = creerGrille({".....", "..#..", "..#..", "..#..", "....."});
     Grille horizontal = creerGrille({".....", ".....", ".###.", ".....", "....."});
@@ -83,12 +89,14 @@ bool TestsUnitaires::testClignotant() const {
            verifier(vertical, vertical, 2, std::make_unique<RegleConway>());
 }
 
+// Après 4 itérations, le planeur s'est décalé d'une case en diagonale.
 bool TestsUnitaires::testPlaneur() const {
     Grille depart = creerGrille({"..#...", "...#..", ".###..", "......", "......", "......"});
     Grille arrivee = creerGrille({"......", "...#..", "....#.", "..###.", "......", "......"});
     return verifier(depart, arrivee, 4, std::make_unique<RegleConway>());
 }
 
+// Un clignotant à cheval sur le bord doit se reformer de l'autre côté de la grille.
 bool TestsUnitaires::testBordsToriques() const {
     Grille depart = creerGrille({".....", ".....", "##..#", ".....", "....."});
     Grille arrivee = creerGrille({".....", "#....", "#....", "#....", "....."});
@@ -96,12 +104,14 @@ bool TestsUnitaires::testBordsToriques() const {
     return verifier(depart, arrivee, 1, std::make_unique<RegleConway>());
 }
 
+// Les obstacles ne changent pas, même quand la règle voudrait les changer.
 bool TestsUnitaires::testObstacles() const {
     Grille depart = creerGrille({".....O", "......", "......", ".###..", "..X...", "......"});
     Grille arrivee = creerGrille({".....O", "......", "..#...", "..#...", "..X...", "......"});
     return verifier(depart, arrivee, 1, std::make_unique<RegleConway>());
 }
 
+// Chaque fichier invalide doit lever une ErreurFichier, de même qu'un fichier absent.
 bool TestsUnitaires::testLectureInvalide() const {
     LectureFichier lecture;
     std::string chemin = (std::filesystem::temp_directory_path() / "jeu_de_la_vie_test.txt").string();
