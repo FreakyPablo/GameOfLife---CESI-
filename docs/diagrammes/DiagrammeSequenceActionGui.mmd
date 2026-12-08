@@ -1,0 +1,51 @@
+sequenceDiagram
+    %% Diagramme de sequence : actions de l'utilisateur dans l'interface graphique
+    %% La GUI pilote le modele via ses methodes publiques, sans en connaitre l'interieur.
+
+    actor U as Utilisateur
+    participant AG as AffichageGraphique
+    participant B as BibliothequeMotifs
+    participant Mo as Motif
+    participant J as Jeu
+    participant G as Grille
+
+    U->>+AG: appui sur une touche
+    AG->>AG: gererEvenements(jeu)
+    AG->>AG: gererClavier(touche, jeu)
+
+    alt touche 1 a 9 : placer un motif sous la souris
+        AG->>AG: indexMotif = touche - 1
+        AG->>AG: convertir la position de la souris en (ligne, colonne)
+        AG->>+B: getMotif(indexMotif)
+        B-->>-AG: motif
+        AG->>+J: modifierGrille()
+        J-->>-AG: grille (reference)
+        AG->>+Mo: placer(grille, ligne, colonne)
+        loop pour chaque case vivante du motif
+            Mo->>G: getCellule(ligne + i, colonne + j).setEtat(EtatVivant::instance())
+        end
+        Mo-->>-AG: motif place
+    else touche R : changer de regle
+        AG->>AG: indexRegle = (indexRegle + 1) modulo nb de regles
+        AG->>AG: regle = make_unique RegleBS(notationsRegles[indexRegle])
+        AG->>J: setRegle(regle)
+    else touche T : basculer la grille torique
+        AG->>AG: torique = non torique
+        AG->>+J: modifierGrille()
+        J-->>-AG: grille (reference)
+        AG->>G: setVoisinage(VoisinageTorique ou VoisinageBorne)
+    else touche Espace : pause / reprise
+        AG->>AG: enPause = non enPause
+    else touche + ou - : vitesse
+        AG->>AG: delaiMs diminue ou augmente
+    else touche S : sauvegarder
+        AG->>+J: getGrille()
+        J-->>-AG: grille (lecture seule)
+        AG->>AG: ecriture.ecrire(grille, sauvegarde.txt)
+    end
+
+    AG->>+J: getGrille()
+    J-->>-AG: grille (lecture seule)
+    AG->>AG: dessinerGrille(grille)
+    AG->>AG: dessinerInfos(jeu)
+    AG-->>-U: fenetre mise a jour

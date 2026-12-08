@@ -1,0 +1,55 @@
+sequenceDiagram
+    %% Diagramme de sequence : demarrage du programme (qui cree quoi)
+
+    actor U as Utilisateur
+    participant Main as main
+    participant L as LectureFichier
+    participant G as Grille
+    participant E as EtatVivant / EtatMort
+    participant R as RegleConway
+    participant J as Jeu
+    participant A as Affichage (Console ou Graphique)
+
+    U->>+Main: ./jeu exemple.txt --console 100
+    Main->>+L: lire("exemple.txt")
+    L->>L: lire la 1re ligne (lignes, colonnes)
+    L->>+G: Grille(lignes, colonnes)
+    Note right of G: voisinage par defaut : VoisinageBorne
+    G-->>-L: grille
+
+    loop pour chaque valeur (l, c) de la matrice
+        L->>L: creerEtat(code)
+        L->>+E: instance()
+        E-->>-L: etat partage
+        L->>G: getCellule(l, c).setEtat(etat)
+    end
+
+    alt fichier absent ou mal forme
+        L--xMain: throw ErreurFichier
+        Main-->>U: message d'erreur (code 1)
+    else fichier valide
+        L-->>-Main: grille
+        opt option --torique
+            Main->>G: setVoisinage(make_shared VoisinageTorique)
+        end
+        Main->>+R: make_unique RegleConway
+        R-->>-Main: regle
+        Main->>+J: Jeu(grille, regle, iterationMax)
+        J->>J: grilleCourante = grille
+        J->>J: grilleSuivante = grille vide de meme taille
+        J-->>-Main: jeu
+
+        alt mode console
+            Main->>A: AffichageConsole("exemple_out")
+        else mode graphique
+            Main->>A: AffichageGraphique(tailleCellule, delaiMs)
+        end
+
+        Main->>+A: executer(jeu)
+        loop tant que la simulation continue
+            A->>J: iterer()
+            Note over A,J: detail dans DiagrammeSequenceIteration
+        end
+        A-->>-Main: fin de la simulation
+        Main-->>-U: code de retour 0
+    end

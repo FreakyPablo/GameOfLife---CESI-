@@ -1,0 +1,28 @@
+flowchart TD
+    %% Diagramme d'activite : calcul du nouvel etat d'UNE cellule pendant une iteration
+
+    Debut((Debut)) --> Recup["Recuperer la cellule (l, c)<br/>dans grilleCourante"]
+    Recup --> Modif{"estModifiable() ?"}
+    Modif -- "non (obstacle)" --> Recopie["Recopier le meme etat<br/>dans grilleSuivante"] --> Fin(((Fin)))
+
+    Modif -- oui --> Voisins["Voisinage::voisins(l, c)<br/>(borne ou torique)"]
+    Voisins --> Init["nbVoisines = 0"]
+    Init --> Reste{Reste-t-il une voisine ?}
+    Reste -- oui --> EstViv{Voisine vivante ?}
+    EstViv -- oui --> Incr["nbVoisines++"] --> Reste
+    EstViv -- non --> Reste
+    Reste -- non --> Appel["regle.calculerEtat(etatActuel, nbVoisines)"]
+
+    subgraph Regle ["RegleConway::calculerEtat (B3/S23)"]
+        Appel --> Vivante{Cellule vivante ?}
+        Vivante -- oui --> Survie{"nbVoisines = 2 ou 3 ?"}
+        Survie -- oui --> ResV["EtatVivant::instance()"]
+        Survie -- "non (isolement ou surpopulation)" --> ResM["EtatMort::instance()"]
+        Vivante -- non --> Naissance{"nbVoisines = 3 ?"}
+        Naissance -- oui --> ResV
+        Naissance -- non --> ResM
+    end
+
+    ResV --> Ecrire["Ecrire le nouvel etat<br/>dans grilleSuivante (l, c)"]
+    ResM --> Ecrire
+    Ecrire --> Fin

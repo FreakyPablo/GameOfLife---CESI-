@@ -1,0 +1,20 @@
+#include "RegleConway.hpp"
+#include "EtatMort.hpp"
+#include "EtatVivant.hpp"
+
+const EtatCellule& RegleConway::calculerEtat(const EtatCellule& etatActuel, int nbVoisines) const {
+    if (etatActuel.estVivante()) {
+        if (nbVoisines == 3) {
+            return EtatVivant::instance();
+        }
+        return EtatMort::instance();
+    }
+    if (nbVoisines == 3) {
+        return EtatVivant::instance();
+    }
+    return EtatMort::instance();
+}
+
+std::string RegleConway::getNom() const {
+    return "B3/S23";
+}

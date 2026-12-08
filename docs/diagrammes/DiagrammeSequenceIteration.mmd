@@ -1,0 +1,50 @@
+sequenceDiagram
+    %% Diagramme de sequence : une iteration du jeu (Jeu::iterer)
+    %% Double tampon : on LIT grilleCourante, on ECRIT grilleSuivante, puis on echange.
+
+    participant M as Affichage (mode console ou graphique)
+    participant J as Jeu
+    participant GC as grilleCourante (Grille)
+    participant V as Voisinage
+    participant C as Cellule courante
+    participant R as RegleEvolution
+    participant GS as grilleSuivante (Grille)
+    participant CS as Cellule suivante
+
+    M->>+J: iterer()
+    J->>J: calculerGenerationSuivante()
+
+    loop pour chaque cellule (l, c) de la grille
+        J->>+GC: getCellule(l, c)
+        GC-->>-J: cellule
+        J->>+C: estModifiable()
+        C-->>-J: modifiable
+        alt cellule obstacle (non modifiable)
+            J->>+GS: getCellule(l, c)
+            GS-->>-J: cellule suivante
+            J->>CS: setEtat(meme etat)
+        else cellule normale
+            J->>+GC: compterVoisinesVivantes(l, c)
+            GC->>+V: voisins(l, c, lignes, colonnes)
+            V-->>-GC: liste des positions voisines
+            GC->>GC: compter les voisines vivantes
+            GC-->>-J: nbVoisines
+            J->>+C: getEtat()
+            C-->>-J: etatActuel
+            J->>+R: calculerEtat(etatActuel, nbVoisines)
+            R-->>-J: nouvelEtat (instance partagee)
+            J->>+GS: getCellule(l, c)
+            GS-->>-J: cellule suivante
+            J->>CS: setEtat(nouvelEtat)
+        end
+    end
+
+    J->>+GS: operator==(grilleCourante)
+    GS-->>-J: identiques ?
+    J->>J: stable = identiques
+    J->>J: echanger grilleCourante et grilleSuivante
+    J->>J: iteration++
+    J-->>-M: true si la grille a change
+
+    M->>+J: estTermine()
+    J-->>-M: stable OU iteration >= iterationMax

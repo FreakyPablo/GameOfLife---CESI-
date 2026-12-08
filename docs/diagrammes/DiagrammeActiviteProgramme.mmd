@@ -1,0 +1,45 @@
+flowchart TD
+    %% Diagramme d'activite : deroulement complet du programme
+
+    Debut((Debut)) --> Args["Lire les arguments<br/>(chemin, mode, options)"]
+    Args --> ArgsOk{Arguments valides ?}
+    ArgsOk -- non --> Usage["Afficher l'aide d'utilisation"] --> FinErreur((("Fin : code 1")))
+    ArgsOk -- oui --> ModeTests{Mode tests ?}
+
+    %% ---------- Mode tests ----------
+    ModeTests -- oui --> Tests["TestsUnitaires::lancerTous()"]
+    Tests --> Resultat["Afficher OK / ECHEC pour chaque test"]
+    Resultat --> FinTests(((Fin)))
+
+    %% ---------- Lecture du fichier ----------
+    ModeTests -- non --> Lire["LectureFichier::lire(chemin)"]
+    Lire --> FichierOk{Fichier valide ?}
+    FichierOk -- "non : ErreurFichier" --> MsgErreur["Afficher le message d'erreur"] --> FinErreur
+    FichierOk -- oui --> Torique{Option torique ?}
+    Torique -- oui --> VTor["Grille::setVoisinage(VoisinageTorique)"] --> CreerJeu
+    Torique -- non --> CreerJeu["Creer le Jeu<br/>(grille, regle, iterationMax)"]
+    CreerJeu --> Mode{Mode choisi ?}
+
+    %% ---------- Mode console ----------
+    Mode -- console --> Dossier["Creer le dossier nom_du_fichier_out"]
+    Dossier --> EcrireInit["Ecrire l'etat initial (iteration 0)"]
+    EcrireInit --> IterC["Jeu::iterer()"]
+    IterC --> EcrireC["EcritureFichier::ecrire(grille, iteration_i.txt)"]
+    EcrireC --> FiniC{"Jeu::estTermine() ?"}
+    FiniC -- non --> IterC
+    FiniC -- oui --> Bilan["Afficher le bilan<br/>(nb d'iterations, stable ou non)"] --> FinC(((Fin)))
+
+    %% ---------- Mode graphique ----------
+    Mode -- graphique --> Fenetre["Ouvrir la fenetre SFML"]
+    Fenetre --> Evts["Gerer les evenements<br/>(clavier, souris)"]
+    Evts --> Fermee{Fenetre fermee ?}
+    Fermee -- oui --> FinG(((Fin)))
+    Fermee -- non --> Pause{En pause ?}
+    Pause -- oui --> Dessin
+    Pause -- non --> Delai{Delai ecoule ?}
+    Delai -- non --> Dessin
+    Delai -- oui --> IterG["Jeu::iterer()"]
+    IterG --> FiniG{"Jeu::estTermine() ?"}
+    FiniG -- oui --> StopG["Mettre en pause<br/>et afficher : simulation terminee"] --> Dessin
+    FiniG -- non --> Dessin["Dessiner la grille<br/>et les informations"]
+    Dessin --> Evts
