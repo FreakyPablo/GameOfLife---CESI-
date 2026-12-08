@@ -46,5 +46,8 @@ const EtatCellule& LectureFichier::creerEtat(int code) const {
     if (code == 3) {
         return EtatObstacleMort::instance();
     }
-    return EtatMort::instance();
+    if (code == 0) {
+        return EtatMort::instance();
+    }
+    throw ErreurFichier("Valeur invalide : " + std::to_string(code));
 }
